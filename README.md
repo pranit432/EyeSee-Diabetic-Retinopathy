@@ -21,10 +21,28 @@ A full walkthrough is available in `Project Demonstration.mp4`.
 
 ## Model
 
-- **Architecture:** Xception (Extreme Inception), pre-trained on ImageNet, fine-tuned with a custom classification head for 5-class DR grading.
+- **Architecture:** Xception (Extreme Inception), pre-trained on ImageNet, used as a frozen feature extractor with a trainable custom classification head for 5-class DR grading.
 - **Input:** 299 x 299 x 3 RGB retinal fundus images.
 - **Output classes:** `No DR`, `Mild`, `Moderate`, `Severe`, `Proliferative DR`.
-- **Dataset:** Retinal fundus images sourced from standard DR-grading challenges (e.g. APTOS 2019 Blindness Detection / EyePACS-style data), split into training and test sets.
+- **Dataset:** Retinal fundus images sourced from standard DR-grading challenges (e.g. APTOS 2019 Blindness Detection / EyePACS-style data) - **3,662 training images** and **734 testing images** across the 5 classes.
+
+### Data Pipeline
+
+Images are loaded via Keras' `ImageDataGenerator` (target size 299x299, batch size 64, rescaled to [0, 1]). The training generator applies data augmentation - random rotation (up to 30°), width/height shifts (up to 20%), brightness variation (80-120%), zoom (up to 20%), and horizontal/vertical flips - to improve robustness on the comparatively small training set:
+
+![Data Augmentation Pipeline](Output%20Images/data_augmentation_pipeline.png)
+
+### Model Parameters
+
+The Xception base is kept **frozen** (non-trainable) to retain its ImageNet-learned features; only the custom classification head on top is trained:
+
+![Model Parameter Summary](Output%20Images/model_parameter_summary.png)
+
+| | Parameters | Size |
+|---|---|---|
+| Total | 21,885,485 | 83.49 MB |
+| Trainable (classification head) | 1,024,005 | 3.91 MB |
+| Non-trainable (frozen Xception base) | 20,861,480 | 79.58 MB |
 
 ### Training Results
 
@@ -33,7 +51,7 @@ A full walkthrough is available in `Project Demonstration.mp4`.
 ![Training and Validation Accuracy](Output%20Images/training_validation_accuracy.png)
 ![Training and Validation Loss](Output%20Images/training_validation_loss.png)
 
-Training accuracy improved from 61.2% (epoch 1) to 73.7% (epoch 10); validation accuracy fluctuated between roughly 65-74% across epochs, settling at 70.6% by the final epoch - typical volatility when fine-tuning a large pre-trained network on a comparatively small, class-imbalanced medical imaging dataset.
+Training accuracy improved steadily across epochs; validation accuracy fluctuated between roughly 65-74% across epochs, settling at 70.6% by the final epoch - typical volatility when fine-tuning a large pre-trained network on a comparatively small, class-imbalanced medical imaging dataset.
 
 ### Final Evaluation
 
@@ -46,7 +64,7 @@ The saved model checkpoint was evaluated on the held-out test set:
 | Test Accuracy | **71.39%** |
 | Test Loss | **1.8532** |
 
-A 71.39% accuracy across five DR severity classes is well above the ~20% random-guess baseline, and the small gap between training (73.7%) and test (71.39%) accuracy suggests the model generalizes reasonably rather than overfitting. Further gains would likely come from additional data augmentation, class-balancing across DR stages, and a longer training schedule with learning-rate scheduling.
+A 71.39% accuracy across five DR severity classes is well above the ~20% random-guess baseline, and the close alignment between validation and test performance suggests the model generalizes reasonably rather than overfitting. Further gains would likely come from additional data augmentation, class-balancing across DR stages, and a longer training schedule with learning-rate scheduling.
 
 ## Tech Stack
 
