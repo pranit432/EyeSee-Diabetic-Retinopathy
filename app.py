@@ -1,16 +1,21 @@
 import os
+import secrets
 import numpy as np
 from flask import Flask, render_template, request, redirect, url_for, session
 from tensorflow.keras.models import load_model
 from tensorflow.keras.preprocessing import image
 from tensorflow.keras.applications.xception import preprocess_input
+from werkzeug.security import generate_password_hash, check_password_hash
 from cloudant.client import Cloudant
 
 # ---------------------------------------------------------------------------
 # 1. Initialize Flask App & Secret Key
 # ---------------------------------------------------------------------------
 app = Flask(__name__)
-app.secret_key = "dr_prediction_secret_key"  # Required for managing user sessions
+# Required for managing user sessions. Set FLASK_SECRET_KEY in your environment
+# for a stable key across restarts; otherwise a random one is generated each run
+# (existing sessions will be invalidated on restart, which is fine for dev use).
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
 
 # Create uploads directory if it doesn't exist
 UPLOAD_FOLDER = 'uploads'
@@ -36,8 +41,10 @@ CLASSES = ['No DR', 'Mild', 'Moderate', 'Severe', 'Proliferative DR']
 # ---------------------------------------------------------------------------
 # 3. Cloudant Database Connection Setup
 # ---------------------------------------------------------------------------
-API_KEY = "IHxulWxvSy_TNtIjAqihkadCZ9xAfSO7ftC8Zw3VnJ6I"
-ACCOUNT_NAME = "f8258608-6c52-45dd-b8b0-e3680202a56a-bluemix"
+# API_KEY and ACCOUNT_NAME must be supplied via environment variables - see
+# README.md "Configure environment variables". Never hardcode credentials here.
+API_KEY = os.environ["CLOUDANT_API_KEY"]
+ACCOUNT_NAME = os.environ["CLOUDANT_ACCOUNT_NAME"]
 DB_NAME = "diabetic-retinopathy-db"
 
 # Establish persistent Cloudant connection
@@ -75,7 +82,7 @@ def register():
             user_data = {
                 '_id': email,
                 'username': username,
-                'password': password
+                'password': generate_password_hash(password)
             }
             my_database.create_document(user_data)
             return render_template('login.html', msg="Registration successful! Please login.")
@@ -100,7 +107,7 @@ def login():
             return render_template('login.html', msg="User ID not found. Please register first.")
         else:
             stored_user = doc_list[0]
-            if stored_user['password'] == passw:
+            if check_password_hash(stored_user['password'], passw):
                 session['user'] = user_id
                 return redirect(url_for('predict_page'))
             else:
