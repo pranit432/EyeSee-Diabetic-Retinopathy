@@ -17,3 +17,10 @@ uploads/*
 # IDE configuration
 .vscode/
 .idea/
+
+# Runtime logs
+security.log
+
+# Jupyter / Anaconda cruft
+.ipynb_checkpoints/
+anaconda_projects/

@@ -1,4 +1,6 @@
 Flask
+Flask-Limiter
 tensorflow
 numpy
 Pillow
+cloudant

@@ -10,12 +10,12 @@
 
   <!-- Favicons -->
   <link href="{{ url_for('static', filename='assets/img/408443.png') }}" rel="icon">
-  <link href="{{ url_for('static', filename='assets/img/apple-touch-icon.png') }}" rel="apple-touch-icon">
+  <link href="{{ url_for('static', filename='assets/img/408443.png') }}" rel="apple-touch-icon">
 
   <!-- Fonts -->
   <link href="https://fonts.googleapis.com" rel="preconnect">
   <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Lato:wght@300;400;700&family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 
   <!-- Vendor CSS Files -->
   <link href="{{ url_for('static', filename='assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
@@ -26,6 +26,7 @@
 
   <!-- Main CSS File -->
   <link href="{{ url_for('static', filename='assets/css/main.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='assets/css/eyesee-theme.css') }}" rel="stylesheet">
 </head>
 
 <body class="index-page">
@@ -68,67 +69,148 @@
 
   <main class="main">
 
-  <!-- Hero Section with Background Image -->
-<section id="hero" class="hero section py-5" style="
-  background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), 
-              url('{{ url_for('static', filename='assets/img/person/examine.jpg') }}') center/cover no-repeat;
-  color: #ffffff;
-">
-  <div class="container text-center my-5">
-    <div class="row justify-content-center">
-      <div class="col-lg-8">
-        <h2 class="display-4 fw-bold text-white">Welcome to EyeSee</h2>
-        <p class="lead mt-3 mb-4 text-light">
-          An advanced AI-powered detection system designed to evaluate and identify stages of Diabetic Retinopathy from retinal fundus images.
-        </p>
-        <div class="d-flex justify-content-center gap-3">
-          {% if session.get('user') %}
-            <!-- Buttons shown ONLY when Logged In -->
-            <a href="{{ url_for('predict_page') }}" class="btn btn-primary btn-lg px-4">Start Analysis</a>
-            <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-lg px-4">Logout</a>
-          {% else %}
-            <!-- Buttons shown ONLY when Logged Out -->
-            <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg px-4 me-md-2">Start Analysis</a>
-            <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg px-4">Create Account</a>
-          {% endif %}
+  <!-- Hero Section -->
+  <section id="hero" class="hero section">
+    <div class="container">
+      <div class="row align-items-center gy-5">
+
+        <div class="col-lg-6" data-aos="fade-right">
+          <div class="hero-content">
+            <div class="hero-tag">
+              <span class="tag-dot"></span>
+              <span class="tag-text">AI RETINAL SCREENING</span>
+            </div>
+
+            <h1 class="hero-headline">Catch diabetic retinopathy early with AI-powered retinal screening.</h1>
+
+            <p class="hero-text">Upload a retinal fundus photo and receive an instant AI assessment across five clinically recognized diabetic retinopathy stages.</p>
+
+            <div class="hero-cta">
+              {% if session.get('user') %}
+                <a href="{{ url_for('predict_page') }}" class="cta-button">
+                  Analyze a Scan <i class="bi bi-arrow-right"></i>
+                </a>
+                <a href="{{ url_for('logout') }}" class="cta-link">
+                  <i class="bi bi-box-arrow-right"></i> Log out
+                </a>
+              {% else %}
+                <a href="{{ url_for('login') }}" class="cta-button">
+                  Start Analysis <i class="bi bi-arrow-right"></i>
+                </a>
+                <a href="{{ url_for('register') }}" class="cta-link">
+                  <i class="bi bi-person-plus"></i> Create a free account
+                </a>
+              {% endif %}
+            </div>
+          </div>
         </div>
+
+        <div class="col-lg-6" data-aos="fade-left" data-aos-delay="100">
+          <div class="hero-visual">
+            <div class="hero-visual-frame">
+              <img src="{{ url_for('static', filename='assets/img/person/examine.jpg') }}" alt="Clinician performing a retinal examination">
+            </div>
+            <div class="hero-badge">
+              <div class="hero-badge-icon"><i class="bi bi-eye"></i></div>
+              <div>
+                <div class="hero-badge-value">5 DR Stages</div>
+                <div class="hero-badge-label">No DR to Proliferative</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-    <!-- Key Features / Info Section -->
-    <section id="features" class="section bg-light py-5">
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="how-it-works section">
       <div class="container">
-        <div class="row g-4 text-center">
-          
-          <div class="col-md-4">
-            <div class="card h-100 border-0 shadow-sm p-4">
-              <div class="card-body">
-                <i class="bi bi-cpu text-primary fs-1 mb-3"></i>
-                <h5 class="card-title">AI Powered</h5>
-                <p class="card-text text-muted">Leverages deep learning architectures like Xception for automated feature extraction.</p>
+
+        <div class="row g-5 align-items-start">
+
+          <div class="col-lg-5" data-aos="fade-right">
+            <div class="section-title text-start">
+              <h2>How EyeSee Works</h2>
+              <p>From upload to prediction, here's exactly what happens to your scan.</p>
+            </div>
+            <p class="how-it-works-note">
+              <i class="bi bi-shield-lock"></i>
+              Every account is protected with hashed credentials and session-based authentication.
+            </p>
+
+            <div class="scan-visual" aria-hidden="true">
+              <svg viewBox="0 0 400 200" class="scan-visual-svg">
+                <defs>
+                  <linearGradient id="scan-line-gradient" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="var(--accent-color)" stop-opacity="0"></stop>
+                    <stop offset="50%" stop-color="var(--accent-color)" stop-opacity="0.9"></stop>
+                    <stop offset="100%" stop-color="var(--accent-color)" stop-opacity="0"></stop>
+                  </linearGradient>
+                  <clipPath id="eye-clip">
+                    <path d="M30 100 C 110 22, 290 22, 370 100 C 290 178, 110 178, 30 100 Z"></path>
+                  </clipPath>
+                </defs>
+
+                <path class="scan-lid-crease" d="M45 78 C 120 24, 280 24, 355 78"></path>
+
+                <path class="scan-eye-outline" d="M30 100 C 110 22, 290 22, 370 100 C 290 178, 110 178, 30 100 Z"></path>
+
+                <g clip-path="url(#eye-clip)">
+                  <circle cx="200" cy="100" r="46" class="scan-iris"></circle>
+                  <circle cx="200" cy="100" r="18" class="scan-pupil"></circle>
+                  <rect x="0" y="0" width="6" height="200" class="scan-line"></rect>
+                </g>
+
+                <g class="scan-corners">
+                  <path d="M0 34 V4 H30"></path>
+                  <path d="M370 4 H400 V34"></path>
+                  <path d="M400 166 V196 H370"></path>
+                  <path d="M30 196 H0 V166"></path>
+                </g>
+              </svg>
+              <div class="scan-visual-caption">
+                <span class="scan-dot"></span> Analyzing retinal scan
               </div>
             </div>
           </div>
 
-          <div class="col-md-4">
-            <div class="card h-100 border-0 shadow-sm p-4">
-              <div class="card-body">
-                <i class="bi bi-lightning-charge text-primary fs-1 mb-3"></i>
-                <h5 class="card-title">Fast Diagnosis</h5>
-                <p class="card-text text-muted">Get immediate predictions on retinal scans to accelerate clinical evaluations.</p>
-              </div>
-            </div>
-          </div>
+          <div class="col-lg-7" data-aos="fade-left" data-aos-delay="100">
+            <div class="process-timeline">
 
-          <div class="col-md-4">
-            <div class="card h-100 border-0 shadow-sm p-4">
-              <div class="card-body">
-                <i class="bi bi-shield-check text-primary fs-1 mb-3"></i>
-                <h5 class="card-title">Secure Platform</h5>
-                <p class="card-text text-muted">User authentication and cloud integration ensure patient records stay protected.</p>
+              <div class="process-item">
+                <div class="process-number">1</div>
+                <div class="process-content">
+                  <h4>Upload Your Scan</h4>
+                  <p>Upload a retinal photo from your last eye exam through our secure form.</p>
+                </div>
               </div>
+
+              <div class="process-item">
+                <div class="process-number process-number-warm">2</div>
+                <div class="process-content">
+                  <h4>We Get It Ready</h4>
+                  <p>Your photo is automatically cleaned up so our AI can read it clearly.</p>
+                </div>
+              </div>
+
+              <div class="process-item">
+                <div class="process-number">3</div>
+                <div class="process-content">
+                  <h4>The AI Takes a Look</h4>
+                  <p>Our AI studies the image, checking closely for early signs of diabetic retinopathy.</p>
+                </div>
+              </div>
+
+              <div class="process-item">
+                <div class="process-number process-number-warm">4</div>
+                <div class="process-content">
+                  <h4>Get Your Result</h4>
+                  <p>In seconds, you'll see a clear result showing whether signs were found, and how severe.</p>
+                </div>
+              </div>
+
             </div>
           </div>
 

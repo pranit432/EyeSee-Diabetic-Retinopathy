@@ -1,0 +1,420 @@
+/*--------------------------------------------------------------
+# EyeSee Theme Overrides
+# Re-themes the Orbit template (main.css) for EyeSee's brand:
+# deep clinical teal accent, Manrope type, consistent shape system.
+# Load this AFTER main.css and AFTER bootstrap.min.css.
+--------------------------------------------------------------*/
+
+:root {
+  --default-font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --heading-font: "Manrope", sans-serif;
+  --nav-font: "Manrope", sans-serif;
+  --label-font: "IBM Plex Mono", monospace;
+
+  --background-color: #F6F8F7;
+  --default-color: #475569;
+  --heading-color: #101828;
+  --accent-color: #0F6B62;
+  --accent-secondary: #E8674A;
+  --surface-color: #ffffff;
+  --contrast-color: #ffffff;
+
+  /* Shape system: pill buttons, 16px cards, 10px inputs */
+  --radius-card: 16px;
+  --radius-input: 10px;
+  --radius-button: 50px;
+
+  /* Bootstrap theme-color hooks (Bootstrap 5.3 reads these) */
+  --bs-primary: #0F6B62;
+  --bs-primary-rgb: 15, 107, 98;
+  --bs-link-color: #0F6B62;
+  --bs-link-color-rgb: 15, 107, 98;
+  --bs-link-hover-color: #0C5750;
+  --bs-focus-ring-color: rgba(15, 107, 98, 0.25);
+}
+
+:root {
+  --nav-color: #475569;
+  --nav-hover-color: #0F6B62;
+  --nav-mobile-background-color: #ffffff;
+  --nav-dropdown-background-color: #ffffff;
+  --nav-dropdown-color: #475569;
+  --nav-dropdown-hover-color: #0F6B62;
+}
+
+/* Explicit Bootstrap component overrides (belt-and-suspenders alongside the
+   variable overrides above, since compiled Bootstrap utilities don't all
+   consume --bs-primary consistently across versions). */
+.btn-primary {
+  --bs-btn-bg: #0F6B62;
+  --bs-btn-border-color: #0F6B62;
+  --bs-btn-hover-bg: #0C5750;
+  --bs-btn-hover-border-color: #0C5750;
+  --bs-btn-active-bg: #0A4A44;
+  --bs-btn-active-border-color: #0A4A44;
+  --bs-btn-focus-shadow-rgb: 15, 107, 98;
+  border-radius: var(--radius-button);
+  font-weight: 600;
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(15, 107, 98, 0.28);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-outline-secondary,
+.btn-outline-light {
+  border-radius: var(--radius-button);
+  font-weight: 600;
+}
+
+.text-primary {
+  color: #0F6B62 !important;
+}
+
+.form-control {
+  border-radius: var(--radius-input);
+  border-color: #E2E8E6;
+  padding: 0.65rem 0.9rem;
+}
+
+.form-control:focus {
+  border-color: #0F6B62;
+  box-shadow: 0 0 0 0.2rem rgba(15, 107, 98, 0.15);
+}
+
+.form-label {
+  font-weight: 600;
+  color: var(--heading-color);
+  font-size: 0.9rem;
+  margin-bottom: 0.4rem;
+}
+
+.card {
+  border-radius: var(--radius-card) !important;
+  box-shadow: 0 10px 40px rgba(16, 24, 40, 0.06) !important;
+}
+
+/*--------------------------------------------------------------
+# Hero visual (real photo panel, replaces stock-photo overlay hero)
+--------------------------------------------------------------*/
+.hero .hero-visual {
+  position: relative;
+  z-index: 2;
+}
+
+.hero .hero-visual .hero-visual-frame {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 30px 70px rgba(16, 24, 40, 0.16);
+  border: 1px solid color-mix(in srgb, var(--default-color), transparent 88%);
+}
+
+.hero .hero-visual .hero-visual-frame img {
+  width: 100%;
+  height: 100%;
+  min-height: 340px;
+  object-fit: cover;
+  display: block;
+}
+
+.hero .hero-visual .hero-badge {
+  position: absolute;
+  left: 24px;
+  bottom: -22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface-color);
+  border-radius: 14px;
+  padding: 14px 18px;
+  box-shadow: 0 16px 40px rgba(16, 24, 40, 0.14);
+}
+
+.hero .hero-visual .hero-badge .hero-badge-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent-secondary), transparent 84%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.hero .hero-visual .hero-badge .hero-badge-icon i {
+  color: var(--accent-secondary);
+  font-size: 1.1rem;
+}
+
+/* Warm pop against the teal-dominant page - used sparingly and with intent:
+   the hero eyebrow dot, and one featured feature-card below. */
+.hero .hero-content .hero-tag .tag-dot {
+  background: var(--accent-secondary);
+}
+
+.hero .hero-content .hero-tag .tag-text {
+  color: var(--accent-secondary);
+}
+
+/* More visible background presence - the stock template kept these at
+   92-95% transparency, which reads as flat on a light page. */
+.hero::before {
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent-color), transparent 78%) 0%, transparent 70%);
+  width: 60%;
+  height: 120%;
+}
+
+.hero::after {
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent-secondary), transparent 82%) 0%, transparent 60%);
+  width: 50%;
+  height: 90%;
+}
+
+/*--------------------------------------------------------------
+# How It Works (model pipeline timeline)
+--------------------------------------------------------------*/
+.how-it-works.section {
+  padding: 100px 0;
+  background: linear-gradient(180deg, var(--background-color) 0%, color-mix(in srgb, var(--background-color), var(--accent-color) 10%) 100%);
+}
+
+@media (max-width: 768px) {
+  .how-it-works.section {
+    padding: 64px 0;
+  }
+}
+
+.how-it-works .section-title {
+  padding-bottom: 24px;
+}
+
+.how-it-works .section-title h2:after {
+  left: 0;
+  right: auto;
+  margin: 0;
+}
+
+.how-it-works-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: var(--default-color);
+  background: var(--surface-color);
+  border-radius: 12px;
+  padding: 14px 18px;
+  border: 1px solid color-mix(in srgb, var(--default-color), transparent 90%);
+  margin-top: 8px;
+}
+
+.how-it-works-note i {
+  color: var(--accent-color);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.process-timeline {
+  position: relative;
+}
+
+.process-timeline .process-item {
+  display: flex;
+  gap: 24px;
+  padding-bottom: 40px;
+  position: relative;
+}
+
+.process-timeline .process-item:last-child {
+  padding-bottom: 0;
+}
+
+.process-timeline .process-item .process-number {
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-color);
+  color: var(--contrast-color);
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 800;
+  font-family: var(--label-font);
+  position: relative;
+  z-index: 1;
+}
+
+/* Connector segment lives on each item and spans from the bottom of its own
+   circle all the way to the item's real bottom edge (top:58px, bottom:0),
+   instead of a fixed length - so it touches the next circle regardless of
+   how many lines the description wraps to, and never trails past the last item. */
+.process-timeline .process-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 58px;
+  bottom: 0;
+  left: 29px;
+  width: 2px;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--accent-color), transparent 78%);
+  z-index: 0;
+}
+
+@media (max-width: 576px) {
+  .process-timeline .process-item:not(:last-child)::before {
+    top: 42px;
+    left: 21px;
+  }
+}
+
+.process-timeline .process-item .process-number.process-number-warm {
+  background: var(--accent-secondary);
+}
+
+@media (max-width: 576px) {
+  .process-timeline .process-item .process-number {
+    width: 42px;
+    height: 42px;
+    font-size: 14px;
+  }
+}
+
+.process-timeline .process-item .process-content {
+  padding-top: 8px;
+}
+
+.process-timeline .process-item .process-content h4 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--heading-color);
+}
+
+.process-timeline .process-item .process-content p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--default-color), transparent 15%);
+  margin-bottom: 0;
+}
+
+/* Scan visual - a simple retina/eye motif with an animated scan-line sweep,
+   filling the space under the security note in the "How It Works" column. */
+.scan-visual {
+  position: relative;
+  max-width: 400px;
+  margin: 40px auto 0 0;
+}
+
+.scan-visual-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.scan-lid-crease {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent-secondary), transparent 65%);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.scan-eye-outline {
+  fill: var(--surface-color);
+  stroke: color-mix(in srgb, var(--accent-color), transparent 45%);
+  stroke-width: 3;
+}
+
+.scan-iris {
+  fill: color-mix(in srgb, var(--accent-color), transparent 25%);
+}
+
+.scan-pupil {
+  fill: var(--heading-color);
+}
+
+.scan-corners path {
+  fill: none;
+  stroke: var(--accent-secondary);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.scan-line {
+  fill: url(#scan-line-gradient);
+  opacity: 0.85;
+  animation: scan-sweep 3.2s ease-in-out infinite;
+}
+
+@keyframes scan-sweep {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(394px); }
+  100% { transform: translateX(0); }
+}
+
+.scan-visual-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-family: var(--label-font);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--default-color);
+}
+
+.scan-visual-caption .scan-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-secondary);
+  animation: pulse 2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-line {
+    animation: none;
+  }
+  .scan-visual-caption .scan-dot {
+    animation: none;
+  }
+}
+
+.hero .hero-visual .hero-badge .hero-badge-value {
+  font-weight: 700;
+  color: var(--heading-color);
+  line-height: 1.1;
+  font-size: 0.95rem;
+}
+
+.hero .hero-visual .hero-badge .hero-badge-label {
+  font-size: 0.75rem;
+  color: var(--default-color);
+}
+
+.hero .hero-content .hero-tag .tag-text {
+  font-family: var(--label-font);
+  letter-spacing: 0.12em;
+}
+
+@media (max-width: 991px) {
+  .hero .hero-visual {
+    margin-top: 48px;
+  }
+  .hero .hero-visual .hero-badge {
+    bottom: -18px;
+  }
+}

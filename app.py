@@ -1,7 +1,11 @@
+import logging
 import os
+import re
 import secrets
 import numpy as np
 from flask import Flask, render_template, request, redirect, url_for, session
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from tensorflow.keras.models import load_model
 from tensorflow.keras.preprocessing import image
 from tensorflow.keras.applications.xception import preprocess_input
@@ -16,6 +20,32 @@ app = Flask(__name__)
 # for a stable key across restarts; otherwise a random one is generated each run
 # (existing sessions will be invalidated on restart, which is fine for dev use).
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
+
+# Session cookie hardening. SECURE requires HTTPS, so it's opt-in via env var -
+# leave it unset for local http:// dev, set FORCE_SECURE_COOKIES=1 once this
+# is actually deployed behind HTTPS.
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_SECURE'] = os.environ.get("FORCE_SECURE_COOKIES") == "1"
+
+# Basic brute-force protection on auth endpoints.
+limiter = Limiter(get_remote_address, app=app, default_limits=[])
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+# Security event logging - failed logins, rate-limit hits, etc. Goes to
+# security.log next to app.py; rotate/ship this externally in production.
+security_logger = logging.getLogger("eyesee.security")
+security_logger.setLevel(logging.INFO)
+_security_handler = logging.FileHandler("security.log")
+_security_handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+security_logger.addHandler(_security_handler)
+
+
+@app.errorhandler(429)
+def ratelimit_handler(e):
+    security_logger.warning("Rate limit exceeded from %s on %s", get_remote_address(), request.path)
+    return render_template('login.html', msg="Too many attempts. Please wait a moment and try again."), 429
 
 # Create uploads directory if it doesn't exist
 UPLOAD_FOLDER = 'uploads'
@@ -67,11 +97,19 @@ def home():
 
 # User Registration Route
 @app.route('/register', methods=['GET', 'POST'])
+@limiter.limit("10 per minute")
 def register():
     if request.method == 'POST':
-        username = request.form['username']
-        email = request.form['email']
+        username = request.form['username'].strip()
+        email = request.form['email'].strip().lower()
         password = request.form['password']
+
+        if not username:
+            return render_template('register.html', msg="Please enter a username.")
+        if not EMAIL_RE.match(email):
+            return render_template('register.html', msg="Please enter a valid email address.")
+        if len(password) < 8:
+            return render_template('register.html', msg="Password must be at least 8 characters long.")
 
         # Construct query to check if user already exists
         query = {'_id': email}
@@ -94,23 +132,30 @@ def register():
 
 # User Login Route
 @app.route('/login', methods=['GET', 'POST'])
+@limiter.limit("5 per minute")
 def login():
     if request.method == 'POST':
-        user_id = request.form['email']
+        user_id = request.form['email'].strip().lower()
         passw = request.form['password']
+
+        if not EMAIL_RE.match(user_id) or not passw:
+            return render_template('login.html', msg="Please enter a valid email and password.")
 
         query = {'_id': user_id}
         docs = my_database.get_query_result(query)
         doc_list = docs.all()
 
         if len(doc_list) == 0:
+            security_logger.info("Login attempt for unknown account %s from %s", user_id, get_remote_address())
             return render_template('login.html', msg="User ID not found. Please register first.")
         else:
             stored_user = doc_list[0]
             if check_password_hash(stored_user['password'], passw):
+                security_logger.info("Successful login for %s from %s", user_id, get_remote_address())
                 session['user'] = user_id
                 return redirect(url_for('predict_page'))
             else:
+                security_logger.warning("Failed login attempt for %s from %s", user_id, get_remote_address())
                 return render_template('login.html', msg="Incorrect credentials provided.")
                 
     return render_template('login.html')
@@ -162,4 +207,8 @@ def logout():
 # 5. Main Application Entry Point
 # ---------------------------------------------------------------------------
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    # debug=True leaks stack traces to visitors and exposes Werkzeug's
+    # interactive debugger (arbitrary code execution via a PIN) on any
+    # unhandled error. Opt into it explicitly for local development only.
+    debug_mode = os.environ.get("FLASK_DEBUG") == "1"
+    app.run(debug=debug_mode, port=5000)
