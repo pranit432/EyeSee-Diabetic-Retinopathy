@@ -103,7 +103,6 @@ ITR_Project/
 2. **Install dependencies**
    ```bash
    pip install -r requirements.txt
-   pip install cloudant
    ```
 
 3. **Configure environment variables**
