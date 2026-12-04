@@ -18,6 +18,10 @@ Diabetic retinopathy is a leading cause of preventable blindness among diabetic 
 |---|---|---|
 | ![Home](Output%20Images/ui_home.png) | ![Upload](Output%20Images/ui_upload.png) | ![Result](Output%20Images/ui_result.png) |
 
+The home page also explains the five severity stages:
+
+![The five diabetic retinopathy stages](Output%20Images/ui_stages.png)
+
 A walkthrough of the app with its earlier interface is available in `Project Demonstration.mp4`.
 
 ## Model
