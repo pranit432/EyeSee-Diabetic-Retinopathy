@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}EyeSee{% endblock %}</title>
+  <meta name="description" content="Diabetic retinopathy stage prediction from a retinal fundus photo">
+  <link rel="icon" href="{{ url_for('static', filename='assets/img/408443.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/eyesee.css') }}">
+</head>
+
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="{{ url_for('home') }}">EyeSee</a>
+      <nav class="nav" aria-label="Main">
+        <a href="{{ url_for('home') }}" {% if current == 'home' %}aria-current="page"{% endif %}>Home</a>
+        {% if session.get('user') %}
+          <a href="{{ url_for('logout') }}">Log out</a>
+          <a class="btn" href="{{ url_for('predict_page') }}">Analyze image</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" {% if current == 'login' %}aria-current="page"{% endif %}>Log in</a>
+          <a href="{{ url_for('register') }}" {% if current == 'register' %}aria-current="page"{% endif %}>Register</a>
+          <a class="btn" href="{{ url_for('login') }}">Get started</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+
+</html>

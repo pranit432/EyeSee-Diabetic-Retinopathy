@@ -1,231 +1,67 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-  <meta charset="utf-8">
-  <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>EyeSee - Diabetic Retinopathy Detection</title>
-  <meta name="description" content="AI-Powered Diabetic Retinopathy Detection System">
-  <meta name="keywords" content="Diabetic Retinopathy, AI, Health, Retinal Scan">
-
-  <!-- Favicons -->
-  <link href="{{ url_for('static', filename='assets/img/408443.png') }}" rel="icon">
-  <link href="{{ url_for('static', filename='assets/img/408443.png') }}" rel="apple-touch-icon">
-
-  <!-- Fonts -->
-  <link href="https://fonts.googleapis.com" rel="preconnect">
-  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-
-  <!-- Vendor CSS Files -->
-  <link href="{{ url_for('static', filename='assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
-  <link href="{{ url_for('static', filename='assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
-  <link href="{{ url_for('static', filename='assets/vendor/aos/aos.css') }}" rel="stylesheet">
-  <link href="{{ url_for('static', filename='assets/vendor/glightbox/css/glightbox.min.css') }}" rel="stylesheet">
-  <link href="{{ url_for('static', filename='assets/vendor/swiper/swiper-bundle.min.css') }}" rel="stylesheet">
-
-  <!-- Main CSS File -->
-  <link href="{{ url_for('static', filename='assets/css/main.css') }}" rel="stylesheet">
-  <link href="{{ url_for('static', filename='assets/css/eyesee-theme.css') }}" rel="stylesheet">
-</head>
-
-<body class="index-page">
-
-  <!-- Header Section -->
-  <header id="header" class="header d-flex align-items-center sticky-top">
-    <div class="container position-relative d-flex align-items-center justify-content-between">
-
-      <a href="{{ url_for('home') }}" class="logo d-flex align-items-center me-auto me-xl-0">
-        <h1 class="sitename">EyeSee</h1><span>.</span>
-      </a>
-
-      <nav id="navmenu" class="navmenu">
-  <ul>
-    <li><a href="{{ url_for('home') }}">Home</a></li>
-
-    {% if session.get('user') %}
-      <!-- Navigation visible ONLY when Logged In -->
-      <li><a href="{{ url_for('predict_page') }}">Analyze Image</a></li>
-      <li><a href="{{ url_for('logout') }}">Logout</a></li>
-    {% else %}
-      <!-- Navigation visible ONLY when Logged Out -->
-      <li><a href="{{ url_for('login') }}">Login</a></li>
-      <li><a href="{{ url_for('register') }}">Register</a></li>
-    {% endif %}
-
-  </ul>
-  <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
-</nav>
-
-      <!-- NEW DYNAMIC VERSION -->
-{% if session.get('user') %}
-  <a class="btn-getstarted" href="{{ url_for('predict_page') }}">Analyze Image</a>
-{% else %}
-  <a class="btn-getstarted" href="{{ url_for('login') }}">Get Started</a>
-{% endif %}
-
+{% extends "base.html" %}
+{% block title %}EyeSee - Diabetic Retinopathy Detection{% endblock %}
+{% set current = 'home' %}
+{% block content %}
+<section class="wrap hero">
+  <div>
+    <h1>Check a retinal photo for diabetic retinopathy</h1>
+    <p class="lead">Upload a fundus photo and the model places it on one of five stages, from no retinopathy to proliferative.</p>
+    <div class="actions">
+      {% if session.get('user') %}
+        <a class="btn" href="{{ url_for('predict_page') }}">Analyze a scan</a>
+        <a class="btn btn-secondary" href="{{ url_for('logout') }}">Log out</a>
+      {% else %}
+        <a class="btn" href="{{ url_for('login') }}">Start analysis</a>
+        <a class="btn btn-secondary" href="{{ url_for('register') }}">Create an account</a>
+      {% endif %}
     </div>
-  </header>
+    <dl class="facts">
+      <div><dt>You upload</dt><dd>A fundus photo in JPG or PNG</dd></div>
+      <div><dt>You get</dt><dd>One of five severity stages</dd></div>
+      <div><dt>Model</dt><dd>Xception neural network</dd></div>
+    </dl>
+  </div>
+  <figure class="fundus">
+    <img src="{{ url_for('static', filename='assets/img/fundus.svg') }}" alt="Illustration of a retina showing the optic disc, macula and blood vessels">
+    <figcaption>Illustration of a retina, not a patient scan</figcaption>
+  </figure>
+</section>
 
-  <main class="main">
+<section class="band">
+  <div class="wrap">
+    <h2>The five stages</h2>
+    <p class="band-lead">What an eye specialist looks for at each level of diabetic retinopathy</p>
+    <ul class="stages">
+      {% for name, signs in [
+        ('No DR', 'No visible signs of retinopathy'),
+        ('Mild', 'Microaneurysms, which are tiny bulges in the small blood vessels'),
+        ('Moderate', 'More than microaneurysms alone, such as bleeding spots and yellow deposits'),
+        ('Severe', 'Widespread bleeding and irregular vessels, without new vessel growth'),
+        ('Proliferative DR', 'New fragile vessels grow and may bleed inside the eye')
+      ] %}
+      <li>
+        <img src="{{ url_for('static', filename='assets/img/stage-' ~ loop.index0 ~ '.svg') }}" alt="Illustration of a retina at the {{ name }} stage">
+        <div><h3>{{ name }}</h3><p>{{ signs }}</p></div>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="hint">The illustrations are simplified drawings and not patient scans.</p>
+  </div>
+</section>
 
-  <!-- Hero Section -->
-  <section id="hero" class="hero section">
-    <div class="container">
-      <div class="row align-items-center gy-5">
-
-        <div class="col-lg-6" data-aos="fade-right">
-          <div class="hero-content">
-            <div class="hero-tag">
-              <span class="tag-dot"></span>
-              <span class="tag-text">AI RETINAL SCREENING</span>
-            </div>
-
-            <h1 class="hero-headline">Catch diabetic retinopathy early with AI-powered retinal screening.</h1>
-
-            <p class="hero-text">Upload a retinal fundus photo and receive an instant AI assessment across five clinically recognized diabetic retinopathy stages.</p>
-
-            <div class="hero-cta">
-              {% if session.get('user') %}
-                <a href="{{ url_for('predict_page') }}" class="cta-button">
-                  Analyze a Scan <i class="bi bi-arrow-right"></i>
-                </a>
-                <a href="{{ url_for('logout') }}" class="cta-link">
-                  <i class="bi bi-box-arrow-right"></i> Log out
-                </a>
-              {% else %}
-                <a href="{{ url_for('login') }}" class="cta-button">
-                  Start Analysis <i class="bi bi-arrow-right"></i>
-                </a>
-                <a href="{{ url_for('register') }}" class="cta-link">
-                  <i class="bi bi-person-plus"></i> Create a free account
-                </a>
-              {% endif %}
-            </div>
-          </div>
-        </div>
-
-        <div class="col-lg-6" data-aos="fade-left" data-aos-delay="100">
-          <div class="hero-visual">
-            <div class="hero-visual-frame">
-              <img src="{{ url_for('static', filename='assets/img/person/examine.jpg') }}" alt="Clinician performing a retinal examination">
-            </div>
-            <div class="hero-badge">
-              <div class="hero-badge-icon"><i class="bi bi-eye"></i></div>
-              <div>
-                <div class="hero-badge-value">5 DR Stages</div>
-                <div class="hero-badge-label">No DR to Proliferative</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
+<section class="how">
+  <div class="wrap how-grid">
+    <div class="how-intro">
+      <h2>How EyeSee works</h2>
+      <p>What happens to your photo between upload and result</p>
+      <p class="note">Passwords are stored hashed, and you need to be logged in to analyze a photo.</p>
     </div>
-  </section>
-
-    <!-- How It Works Section -->
-    <section id="how-it-works" class="how-it-works section">
-      <div class="container">
-
-        <div class="row g-5 align-items-start">
-
-          <div class="col-lg-5" data-aos="fade-right">
-            <div class="section-title text-start">
-              <h2>How EyeSee Works</h2>
-              <p>From upload to prediction, here's exactly what happens to your scan.</p>
-            </div>
-            <p class="how-it-works-note">
-              <i class="bi bi-shield-lock"></i>
-              Every account is protected with hashed credentials and session-based authentication.
-            </p>
-
-            <div class="scan-visual" aria-hidden="true">
-              <svg viewBox="0 0 400 200" class="scan-visual-svg">
-                <defs>
-                  <linearGradient id="scan-line-gradient" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="var(--accent-color)" stop-opacity="0"></stop>
-                    <stop offset="50%" stop-color="var(--accent-color)" stop-opacity="0.9"></stop>
-                    <stop offset="100%" stop-color="var(--accent-color)" stop-opacity="0"></stop>
-                  </linearGradient>
-                  <clipPath id="eye-clip">
-                    <path d="M30 100 C 110 22, 290 22, 370 100 C 290 178, 110 178, 30 100 Z"></path>
-                  </clipPath>
-                </defs>
-
-                <path class="scan-lid-crease" d="M45 78 C 120 24, 280 24, 355 78"></path>
-
-                <path class="scan-eye-outline" d="M30 100 C 110 22, 290 22, 370 100 C 290 178, 110 178, 30 100 Z"></path>
-
-                <g clip-path="url(#eye-clip)">
-                  <circle cx="200" cy="100" r="46" class="scan-iris"></circle>
-                  <circle cx="200" cy="100" r="18" class="scan-pupil"></circle>
-                  <rect x="0" y="0" width="6" height="200" class="scan-line"></rect>
-                </g>
-
-                <g class="scan-corners">
-                  <path d="M0 34 V4 H30"></path>
-                  <path d="M370 4 H400 V34"></path>
-                  <path d="M400 166 V196 H370"></path>
-                  <path d="M30 196 H0 V166"></path>
-                </g>
-              </svg>
-              <div class="scan-visual-caption">
-                <span class="scan-dot"></span> Analyzing retinal scan
-              </div>
-            </div>
-          </div>
-
-          <div class="col-lg-7" data-aos="fade-left" data-aos-delay="100">
-            <div class="process-timeline">
-
-              <div class="process-item">
-                <div class="process-number">1</div>
-                <div class="process-content">
-                  <h4>Upload Your Scan</h4>
-                  <p>Upload a retinal photo from your last eye exam through our secure form.</p>
-                </div>
-              </div>
-
-              <div class="process-item">
-                <div class="process-number process-number-warm">2</div>
-                <div class="process-content">
-                  <h4>We Get It Ready</h4>
-                  <p>Your photo is automatically cleaned up so our AI can read it clearly.</p>
-                </div>
-              </div>
-
-              <div class="process-item">
-                <div class="process-number">3</div>
-                <div class="process-content">
-                  <h4>The AI Takes a Look</h4>
-                  <p>Our AI studies the image, checking closely for early signs of diabetic retinopathy.</p>
-                </div>
-              </div>
-
-              <div class="process-item">
-                <div class="process-number process-number-warm">4</div>
-                <div class="process-content">
-                  <h4>Get Your Result</h4>
-                  <p>In seconds, you'll see a clear result showing whether signs were found, and how severe.</p>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Vendor JS Files -->
-  <script src="{{ url_for('static', filename='assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-  <script src="{{ url_for('static', filename='assets/vendor/aos/aos.js') }}"></script>
-  <script src="{{ url_for('static', filename='assets/vendor/glightbox/js/glightbox.min.js') }}"></script>
-  <script src="{{ url_for('static', filename='assets/vendor/swiper/swiper-bundle.min.js') }}"></script>
-  <script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
-
-</body>
-</html>
+    <ul class="steps">
+      <li><h3>Upload your scan</h3><p>Choose a retinal photo from your last eye exam.</p></li>
+      <li><h3>The photo is prepared</h3><p>It is resized to 299 × 299 pixels and its pixel values are rescaled for the model.</p></li>
+      <li><h3>The model scores it</h3><p>An Xception network scores the photo against each of the five stages.</p></li>
+      <li><h3>You get a result</h3><p>The stage with the highest score is shown on the severity scale.</p></li>
+    </ul>
+  </div>
+</section>
+{% endblock %}

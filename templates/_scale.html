@@ -1,0 +1,5 @@
+<ol class="scale" aria-label="Diabetic retinopathy stages">
+  {% for stage in ['No DR', 'Mild', 'Moderate', 'Severe', 'Proliferative DR'] %}
+  <li {% if stage == prediction %}aria-current="true"{% endif %}>{{ stage }}</li>
+  {% endfor %}
+</ol>
