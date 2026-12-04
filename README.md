@@ -9,6 +9,8 @@ Diabetic retinopathy is a leading cause of preventable blindness among diabetic 
 - **Automated Diagnosis** - Instant DR stage prediction from an uploaded fundus image, powered by a fine-tuned Xception CNN.
 - **User Authentication** - Registration and login with Flask session management.
 - **Live Image Preview** - Client-side preview of the selected scan before it's submitted.
+- **Scan History** - A My scans page lists each user's past analyses with the image, predicted stage and date. Access to each image is checked on the server, so users only see their own.
+- **Safer Uploads** - Only JPG and PNG files are accepted, and they are saved under generated filenames.
 - **Severity Scale** - The predicted stage is marked on a five-step scale, and the home page illustrates all five stages.
 - **Responsive UI** - Built with HTML5, a custom CSS3 stylesheet and a little vanilla JavaScript.
 
@@ -21,6 +23,10 @@ Diabetic retinopathy is a leading cause of preventable blindness among diabetic 
 The home page also explains the five severity stages:
 
 ![The five diabetic retinopathy stages](Output%20Images/ui_stages.png)
+
+Past results are kept on the My scans page (shown with sample data):
+
+![Scan history page](Output%20Images/ui_history.png)
 
 A walkthrough of the app with its earlier interface is available in `Project Demonstration.mp4`.
 
@@ -79,19 +85,20 @@ A 71.39% accuracy across five DR severity classes is well above the ~20% random-
 | Backend | Flask (Python) |
 | ML / Deep Learning | TensorFlow, Keras (Xception transfer learning) |
 | Image Processing | OpenCV, Pillow (PIL) |
-| Database | IBM Cloudant (NoSQL) - user accounts |
+| Database | IBM Cloudant (NoSQL) - user accounts and scan records |
 
 ## Project Structure
 
 ```
 ITR_Project/
-├── app.py                              # Flask application (routes, model inference, auth)
+├── app.py                              # Flask application (routes, model inference, auth, scan history)
 ├── Project.ipynb                       # Model training & evaluation notebook
 ├── Cloudant.ipynb                      # Cloudant database connection notebook
 ├── diabetic_retinopathy_xception.h5    # Trained Xception model weights
 ├── requirements.txt                    # Python dependencies
 ├── templates/                          # Flask HTML templates (shared base layout and pages)
 ├── static/assets/                      # Stylesheet and images
+├── uploads/                            # Uploaded scan images (created at runtime, not committed)
 ├── Output Images/                      # UI and training/evaluation screenshots
 ├── Project_Documentation.docx          # Technical documentation
 └── Project Demonstration.mp4           # Recorded project walkthrough
@@ -112,7 +119,7 @@ ITR_Project/
 
 3. **Configure environment variables**
 
-   The app connects to an IBM Cloudant database for user accounts, and uses a Flask secret key to sign session cookies. Set these as environment variables rather than editing them into the code:
+   The app connects to an IBM Cloudant database for user accounts and scan records, and uses a Flask secret key to sign session cookies. Set these as environment variables rather than editing them into the code:
 
    ```bash
    export CLOUDANT_API_KEY="your-cloudant-api-key"
@@ -131,7 +138,8 @@ ITR_Project/
 ## Future Enhancements
 
 - Grad-CAM heatmap visualization to highlight the retinal regions driving each prediction.
-- Cloud storage integration for longitudinal patient record-keeping.
+- Cloud storage for scan images, which are currently saved on the machine running the app.
+- Deleting saved scans.
 - Downloadable PDF diagnostic reports.
 - Multi-factor authentication for stronger healthcare data privacy compliance.
 
