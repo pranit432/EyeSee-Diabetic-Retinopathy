@@ -8,16 +8,17 @@ Diabetic retinopathy is a leading cause of preventable blindness among diabetic 
 
 - **Automated Diagnosis** - Instant DR stage prediction from an uploaded fundus image, powered by a fine-tuned Xception CNN.
 - **User Authentication** - Registration and login with Flask session management.
-- **Live Image Preview** - Client-side preview (FileReader API) of the selected scan before it's submitted.
-- **Responsive UI** - Built with HTML5, CSS3, JavaScript and Bootstrap 5.
+- **Live Image Preview** - Client-side preview of the selected scan before it's submitted.
+- **Severity Scale** - The predicted stage is marked on a five-step scale, and the home page illustrates all five stages.
+- **Responsive UI** - Built with HTML5, a custom CSS3 stylesheet and a little vanilla JavaScript.
 
 ## Demo
 
-| Home | Upload & Preview | Prediction Result |
+| Home | Upload | Result (sample data) |
 |---|---|---|
-| ![Home](Output%20Images/out3.png) | ![Upload](Output%20Images/out5.png) | ![Result](Output%20Images/out6.png) |
+| ![Home](Output%20Images/ui_home.png) | ![Upload](Output%20Images/ui_upload.png) | ![Result](Output%20Images/ui_result.png) |
 
-A full walkthrough is available in `Project Demonstration.mp4`.
+A walkthrough of the app with its earlier interface is available in `Project Demonstration.mp4`.
 
 ## Model
 
@@ -70,7 +71,7 @@ A 71.39% accuracy across five DR severity classes is well above the ~20% random-
 
 | Layer | Technology |
 |---|---|
-| Frontend | HTML5, CSS3, JavaScript (ES6), Bootstrap 5 |
+| Frontend | HTML5, CSS3, JavaScript (ES6), Jinja templates |
 | Backend | Flask (Python) |
 | ML / Deep Learning | TensorFlow, Keras (Xception transfer learning) |
 | Image Processing | OpenCV, Pillow (PIL) |
@@ -85,8 +86,8 @@ ITR_Project/
 ├── Cloudant.ipynb                      # Cloudant database connection notebook
 ├── diabetic_retinopathy_xception.h5    # Trained Xception model weights
 ├── requirements.txt                    # Python dependencies
-├── templates/                          # Flask HTML templates (index, login, register, prediction, logout)
-├── static/assets/                      # CSS, JS and vendor assets (Bootstrap, AOS, etc.)
+├── templates/                          # Flask HTML templates (shared base layout and pages)
+├── static/assets/                      # Stylesheet and images
 ├── Output Images/                      # UI and training/evaluation screenshots
 ├── Project_Documentation.docx          # Technical documentation
 └── Project Demonstration.mp4           # Recorded project walkthrough
