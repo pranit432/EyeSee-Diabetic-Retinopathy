@@ -2,8 +2,10 @@ import logging
 import os
 import re
 import secrets
+import uuid
+from datetime import datetime
 import numpy as np
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, render_template, request, redirect, url_for, session, abort, send_from_directory
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from tensorflow.keras.models import load_model
@@ -52,6 +54,7 @@ UPLOAD_FOLDER = 'uploads'
 if not os.path.exists(UPLOAD_FOLDER):
     os.makedirs(UPLOAD_FOLDER)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+ALLOWED_EXTENSIONS = {'.jpg', '.jpeg', '.png'}
 
 # ---------------------------------------------------------------------------
 # 2. Load Saved Model
@@ -176,12 +179,22 @@ def predict_page():
             return render_template('prediction.html', msg="No image selected.")
 
         if file:
-            # Save uploaded image locally
-            file_path = os.path.join(app.config['UPLOAD_FOLDER'], file.filename)
+            extension = os.path.splitext(file.filename)[1].lower()
+            if extension not in ALLOWED_EXTENSIONS:
+                return render_template('prediction.html', msg="Please upload a JPG or PNG image.")
+
+            # Save under a generated name, never the one sent by the browser
+            scan_id = uuid.uuid4().hex
+            stored_name = scan_id + extension
+            file_path = os.path.join(app.config['UPLOAD_FOLDER'], stored_name)
             file.save(file_path)
 
             # Image Preprocessing using Keras (Xception architecture expects 299x299)
-            img = image.load_img(file_path, target_size=(299, 299))
+            try:
+                img = image.load_img(file_path, target_size=(299, 299))
+            except OSError:
+                os.remove(file_path)
+                return render_template('prediction.html', msg="That file could not be read as an image.")
             x = image.img_to_array(img)
             x = np.expand_dims(x, axis=0)
             x = preprocess_input(x)
@@ -191,9 +204,48 @@ def predict_page():
             pred_class_index = np.argmax(preds, axis=1)[0]
             result = CLASSES[pred_class_index]
 
-            return render_template('prediction.html', prediction=result, filename=file.filename)
+            my_database.create_document({
+                '_id': 'scan:' + scan_id,
+                'type': 'scan',
+                'user': session['user'],
+                'stage': result,
+                'image': stored_name,
+                'original_name': file.filename,
+                'created': datetime.now().astimezone().isoformat()
+            })
+
+            return render_template('prediction.html', prediction=result)
 
     return render_template('prediction.html')
+
+
+# Scan History - only ever shows the logged-in user's own scans
+@app.route('/scans')
+def scan_history():
+    if 'user' not in session:
+        return redirect(url_for('login'))
+
+    docs = my_database.get_query_result({'type': 'scan', 'user': session['user']})
+    scans = sorted(docs.all(), key=lambda scan: scan['created'], reverse=True)
+    for scan in scans:
+        scan['date'] = datetime.fromisoformat(scan['created']).strftime('%d %b %Y, %H:%M')
+
+    return render_template('history.html', scans=scans)
+
+
+@app.route('/scans/<scan_id>/image')
+def scan_image(scan_id):
+    if 'user' not in session:
+        abort(404)
+
+    # Ownership is checked on the server; other users get the same 404
+    docs = my_database.get_query_result({'_id': 'scan:' + scan_id}).all()
+    if not docs or docs[0].get('user') != session['user']:
+        abort(404)
+
+    response = send_from_directory(os.path.abspath(app.config['UPLOAD_FOLDER']), docs[0]['image'])
+    response.headers['Cache-Control'] = 'private, no-store'
+    return response
 
 
 # User Logout Route

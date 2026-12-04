@@ -12,6 +12,7 @@
     <h2>{{ prediction }}</h2>
     {% include "_scale.html" %}
     <p class="hint">This is a model prediction and not a medical diagnosis. Please discuss it with an eye specialist.</p>
+    <p class="switch">Saved to <a href="{{ url_for('scan_history') }}">My scans</a></p>
   </div>
   {% endif %}
 

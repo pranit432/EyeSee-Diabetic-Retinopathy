@@ -20,6 +20,7 @@
       <nav class="nav" aria-label="Main">
         <a href="{{ url_for('home') }}" {% if current == 'home' %}aria-current="page"{% endif %}>Home</a>
         {% if session.get('user') %}
+          <a href="{{ url_for('scan_history') }}" {% if current == 'history' %}aria-current="page"{% endif %}>My scans</a>
           <a href="{{ url_for('logout') }}">Log out</a>
           <a class="btn" href="{{ url_for('predict_page') }}">Analyze image</a>
         {% else %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set current = 'history' %}
+{% block title %}EyeSee - My Scans{% endblock %}
+{% block content %}
+<section class="page page-wide">
+  <h1>My scans</h1>
+  <p>Your analyzed photos, newest first</p>
+
+  {% if scans %}
+  <ul class="scans">
+    {% for scan in scans %}
+    <li>
+      <a href="{{ url_for('scan_image', scan_id=scan.image.rsplit('.', 1)[0]) }}">
+        <img src="{{ url_for('scan_image', scan_id=scan.image.rsplit('.', 1)[0]) }}" alt="Uploaded scan {{ scan.original_name }}">
+      </a>
+      <div>
+        <h2>{{ scan.stage }}</h2>
+        <p>{{ scan.date }}</p>
+        <p>{{ scan.original_name }}</p>
+        {% with prediction = scan.stage %}{% include "_scale.html" %}{% endwith %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="switch">These are model predictions and not medical diagnoses.</p>
+  <div class="actions"><a class="btn" href="{{ url_for('predict_page') }}">Analyze another scan</a></div>
+  {% else %}
+  <p class="msg">You have no saved scans yet.</p>
+  <div class="actions"><a class="btn" href="{{ url_for('predict_page') }}">Analyze your first scan</a></div>
+  {% endif %}
+</section>
+{% endblock %}
